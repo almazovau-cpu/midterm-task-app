@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Task App</title>
+<style>
+body { font-family: Arial; max-width: 600px; margin: 20px auto; }
+input, textarea { width: 100%; margin-bottom: 10px; padding: 5px; }
+button { padding: 5px 10px; }
+li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>Tasks</h1>
+
+<h3>Добавить задачу</h3>
+<input id="title" placeholder="Название">
+<textarea id="desc" placeholder="Описание"></textarea>
+<button onclick="addTask()">Добавить</button>
+
+<h3>Список задач</h3>
+<ul id="tasks"></ul>
+
+<script>
+const api = "http://localhost:5000/tasks"
+
+async function loadTasks() {
+    const res = await fetch(api)
+    const tasks = await res.json()
+    const ul = document.getElementById("tasks")
+    ul.innerHTML = ""
+    tasks.forEach(t => {
+        const li = document.createElement("li")
+        li.textContent = t.title + " - " + t.description
+        const btn = document.createElement("button")
+        btn.textContent = "Удалить"
+        btn.onclick = async () => {
+            await fetch(api + "/" + t.id, { method: "DELETE" })
+            loadTasks()
+        }
+        li.appendChild(btn)
+        ul.appendChild(li)
+    })
+}
+
+async function addTask() {
+    const title = document.getElementById("title").value
+    const desc = document.getElementById("desc").value
+    if (!title) return alert("Введите название")
+    await fetch(api, { 
+        method: "POST", 
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, description: desc })
+    })
+    document.getElementById("title").value = ""
+    document.getElementById("desc").value = ""
+    loadTasks()
+}
+
+loadTasks()
+</script>
+</body>
+</html>
